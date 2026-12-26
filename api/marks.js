@@ -14,7 +14,12 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   try {
     if (req.method === 'POST') {
-      const { key, on } = req.body || {};
+      const { key, on, love } = req.body || {};
+      if (love === 0 || love === 1) {
+        const at = Date.now();
+        await (await db()).hSet('75hard', 'love_' + love, String(at));
+        return res.json({ at });
+      }
       if (!/^[01]_([1-9]|[1-6]\d|7[0-5])_[0-4]$/.test(key)) return res.status(400).json({ error: 'bad key' });
       await (await db()).hSet('75hard', key, on ? '1' : '0');
       return res.json({ ok: true });
